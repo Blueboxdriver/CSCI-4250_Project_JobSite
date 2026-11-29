@@ -256,3 +256,16 @@ On Windows, use `.\.venv\Scripts\python.exe` directly instead of activating the 
 This repository is designed for local development with a lightweight SQLite database. It is a good default for the team until the project needs a production-ready or shared database setup.
 
 Any shared database or production deployment requires a separate team decision.
+
+## Resume storage
+
+Students can store one resume (PDF, DOC, or DOCX, up to 5 MB) on their profile. Files are saved under `MEDIA_ROOT` (default `media/`, override with `DJANGO_MEDIA_ROOT`) at `resumes/<user id>/<random name>`, and are never served from a public URL. Uploads are checked for extension, size, and matching file contents. Replacing or clearing a resume, or deleting the student, removes the old file.
+
+| Route | Method | Who | What it does |
+| --- | --- | --- | --- |
+| `/accounts/profile/student/resume/` | GET | Student | Download your own resume |
+| `/accounts/profile/student/resume/` | POST (`resume` file, multipart) | Student | Upload or replace your resume |
+| `/accounts/profile/student/resume/delete/` | POST | Student | Delete your resume |
+| `/accounts/students/<id>/resume/` | GET | Approved faculty | Download the resume of a student who is seeking employment |
+
+The existing profile form (`/accounts/profile/student/`) also accepts the `resume` field when it is submitted as `multipart/form-data`.
