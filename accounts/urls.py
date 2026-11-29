@@ -28,4 +28,11 @@ urlpatterns = [
     path("profile/faculty/", views.faculty_profile_edit, name="faculty_profile_edit"),
     path("students/", views.student_list, name="student_list"),
     path("students/<int:student_id>/", views.student_detail, name="student_detail"),
+    path("profile/student/resume/", views.student_resume, name="student_resume"),
+    path("profile/student/resume/delete/", views.student_resume_delete, name="student_resume_delete"),
+    path(
+        "students/<int:student_id>/resume/",
+        views.student_resume_download,
+        name="student_resume_download",
+    ),
 ]

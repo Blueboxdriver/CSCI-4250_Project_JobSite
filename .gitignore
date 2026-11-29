@@ -24,3 +24,6 @@ Thumbs.db
 *.egg-info/
 build/
 dist/
+
+# Uploaded files (resumes, etc.)
+media/
