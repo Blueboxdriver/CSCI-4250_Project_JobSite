@@ -24,3 +24,8 @@ Thumbs.db
 *.egg-info/
 build/
 dist/
+
+# Test coverage output
+.coverage
+.coverage.*
+htmlcov/
