@@ -167,6 +167,16 @@ Detailed field contracts, visibility rules, and the team acceptance checklist ar
 
 Run `python manage.py test` for registration/login/logout, admin approval, profile ownership and visibility, faculty authorization, job validation, CSRF rejection, and posting-to-browsing integration tests. Tests use a separate temporary database.
 
+Test files live in each app: `tests.py` holds the original flow tests, and the `test_*.py` modules next to it cover department filtering, the job model and its date constraint, the `seed_sample_data` command, role routing, signup/login/profile forms, admin registration, and the WSGI/ASGI entry points. To see coverage:
+
+```bash
+python -m pip install coverage
+coverage run --source=accounts,jobs,config manage.py test
+coverage report -m
+```
+
+GitHub Actions (`.github/workflows/tests.yml`) runs the full suite, a missing-migrations check, and the coverage report on every pull request and push to `main`.
+
 For team acceptance on a fresh development database: run migrations, create a superuser, register a student and a faculty member through the existing signup page, confirm faculty access is denied before approval, approve through the admin panel, create a posting, and view it as the student. Toggle the student's seeking-employment status and verify the faculty list/detail visibility changes. Review the pages with the frontend team before marking Sprint 1 Done.
 
 ## Common Development Commands
