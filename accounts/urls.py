@@ -27,5 +27,6 @@ urlpatterns = [
     path("profile/student/", views.student_profile_edit, name="student_profile_edit"),
     path("profile/faculty/", views.faculty_profile_edit, name="faculty_profile_edit"),
     path("students/", views.student_list, name="student_list"),
+    path("api/students/", views.student_search_api, name="student_search_api"),
     path("students/<int:student_id>/", views.student_detail, name="student_detail"),
 ]
