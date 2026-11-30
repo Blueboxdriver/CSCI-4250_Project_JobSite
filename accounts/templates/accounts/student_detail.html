@@ -4,6 +4,145 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student profile</title>
+
+     <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background-color: #00053E;
+            color: #FFFFFF;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            border-bottom: 2px solid #FFC72C;
+        }
+
+        header h2 {
+            color: #FFC72C;
+            font-size: 26px;
+            margin: 0;
+        }
+
+        header a {
+            color: #FFFFFF;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        header a:hover {
+            color: #FFC72C;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 35px 20px;
+        }
+
+        .back-button {
+            display: inline-block;
+            color: #FFC72C;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .back-button:hover {
+            text-decoration: underline;
+        }
+
+        .profile-header {
+            background-color: #FFFFFF;
+            color: #00053E;
+            padding: 30px;
+            border-radius: 6px;
+            border-top: 5px solid #FFC72C;
+            margin-bottom: 20px;
+        }
+
+        .profile-header h1 {
+            font-size: 30px;
+            margin: 0 0 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .student-info {
+            color: #555555;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .employment-status {
+            display: inline-block;
+            padding: 8px 12px;
+            background-color: #FFF3CD;
+            color: #00053E;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .profile-section {
+            background-color: #FFFFFF;
+            color: #00053E;
+            padding: 25px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .profile-section h2 {
+            font-size: 21px;
+            margin: 0 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #FFC72C;
+        }
+
+        .profile-section p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #444444;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            border-top: 2px solid #FFC72C;
+            color: #FFC72C;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            main {
+                padding: 25px 15px;
+            }
+
+            .profile-header,
+            .profile-section {
+                padding: 20px;
+            }
+
+            .profile-header h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
 </head>
 <body>
     <main>
