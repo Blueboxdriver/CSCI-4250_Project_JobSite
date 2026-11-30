@@ -27,3 +27,8 @@ dist/
 
 # Uploaded files (resumes, etc.)
 media/
+
+# Test coverage output
+.coverage
+.coverage.*
+htmlcov/
