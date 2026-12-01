@@ -256,6 +256,20 @@
             <section class="jobs-list">
                 <h2>Available Positions</h2>
 
+				<form method="get" action="{% url 'jobs:list' %}">
+					<label for="department">Filter by department:</label>
+						<select name="department" id="department">
+							<option value="">All departments</option>
+								{% for value, label in department_choices %}
+							<option value="{{ value }}"
+								{% if value == selected_department %}selected{% endif %}>
+								{{ label }}
+							</option>
+							{% endfor %}
+						</select>
+					<button type="submit">Filter</button>
+				</form><br />
+				
                 {% for posting in job_postings %}
                     <article
                         class="job-post"
