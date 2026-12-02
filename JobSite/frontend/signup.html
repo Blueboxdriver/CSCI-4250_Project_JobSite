@@ -1,0 +1,222 @@
+<!Doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETSU Account Creation</title>
+    
+    <style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 40px 20px;
+        font-family: Arial, sans-serif;
+        background-color: #00053E;
+        color: #FFFFFF;
+    }
+
+    h2 {
+        text-align: center;
+        color: #FFC72C;
+        font-size: 28px;
+        margin-bottom: 25px;
+    }
+
+    #typeSelector {
+        max-width: 500px;
+        margin: 0 auto 20px;
+        padding: 20px;
+        background-color: #FFFFFF;
+        color: #00053E;
+        border-radius: 6px;
+        text-align: center;
+    }
+
+    #typeSelector p {
+        font-size: 17px;
+        font-weight: bold;
+        margin: 0 0 15px;
+    }
+
+    #typeSelector input[type="radio"] {
+        accent-color: #00053E;
+        cursor: pointer;
+        margin-left: 15px;
+    }
+
+    #typeSelector label {
+        display: inline;
+        font-weight: normal;
+        cursor: pointer;
+    }
+
+    #createAccountStudent,
+    #createAccountFaculty {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 30px;
+        background-color: #FFFFFF;
+        color: #00053E;
+        border-radius: 6px;
+    }
+
+    form[hidden] {
+        display: none;
+    }
+
+    #createAccountStudent label,
+    #createAccountFaculty label {
+        display: inline-block;
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    #createAccountStudent input:not([type="submit"]),
+    #createAccountFaculty input:not([type="submit"]),
+    #createAccountStudent select,
+    #createAccountFaculty select,
+    #createAccountStudent textarea,
+    #createAccountFaculty textarea {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border: 1px solid #CCCCCC;
+        border-radius: 5px;
+        font-family: Arial, sans-serif;
+        font-size: 15px;
+        background-color: #FFFFFF;
+        color: #00053E;
+    }
+
+    #createAccountStudent input:focus,
+    #createAccountFaculty input:focus,
+    #createAccountStudent select:focus,
+    #createAccountFaculty select:focus {
+        outline: none;
+        border-color: #FFC72C;
+        box-shadow: 0 0 4px #FFC72C;
+    }
+
+    input[type="submit"] {
+        display: block;
+        width: 100%;
+        padding: 13px;
+        margin-top: 15px;
+        background-color: #FFC72C;
+        color: #00053E;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    input[type="submit"]:hover {
+        background-color: #E5B326;
+    }
+
+    .errorlist {
+        color: #B00020;
+        font-size: 13px;
+        padding-left: 20px;
+        margin: 5px 0 15px;
+    }
+
+    @media (max-width: 600px) {
+        body {
+            padding: 20px 15px;
+        }
+
+        h2 {
+            font-size: 24px;
+        }
+
+        #typeSelector,
+        #createAccountStudent,
+        #createAccountFaculty {
+            padding: 20px;
+        }
+    }
+</style>
+</head>
+<body>
+	<h2>Create Account</h2>
+	<form id='typeSelector'><br />
+		<p>I am a...</p>
+		<input onclick='isStudent()' type="radio" id='student' name='accountType' checked>
+		<label for='student'>Student</label>
+		<input onclick='isFaculty()' type='radio' id='faculty' name='accountType'>
+		<label for='faculty'>Faculty Member</label>
+	</form>
+	<br />
+	<form id='createAccountStudent' action="{% url 'accounts:signup' %}" method="post">
+		{% csrf_token %}
+		{{ student_user_form.non_field_errors }}
+		{{ student_profile_form.non_field_errors }}
+		<label for='{{ student_user_form.first_name.id_for_label }}'>First Name</label><br />
+		{{ student_user_form.first_name }}{{ student_user_form.first_name.errors }}<br />
+		<label for='{{ student_user_form.last_name.id_for_label }}'>Last Name</label><br />
+		{{ student_user_form.last_name }}{{ student_user_form.last_name.errors }}<br />
+		<label for='{{ student_profile_form.student_id.id_for_label }}'>Student ID</label><br />
+		{{ student_profile_form.student_id }}{{ student_profile_form.student_id.errors }}<br />
+		<label for='{{ student_user_form.username.id_for_label }}'>Email Address</label><br />
+		{{ student_user_form.username }}{{ student_user_form.username.errors }}<br />
+		<label for='{{ student_user_form.password1.id_for_label }}'>Password</label><br />
+		{{ student_user_form.password1 }}{{ student_user_form.password1.errors }}<br />
+		<label for='{{ student_user_form.password2.id_for_label }}'>Confirm Password</label><br />
+		{{ student_user_form.password2 }}{{ student_user_form.password2.errors }}<br />
+		<label for='{{ student_profile_form.fields_of_study.id_for_label }}'>Field of Study</label><br />
+		{{ student_profile_form.fields_of_study }}{{ student_profile_form.fields_of_study.errors }}<br />
+		<label for='{{ student_profile_form.classification.id_for_label }}'>Year</label><br />
+		{{ student_profile_form.classification }}{{ student_profile_form.classification.errors }}<br />
+		<label for='{{ student_profile_form.level.id_for_label }}'>Level</label><br />
+		{{ student_profile_form.level }}{{ student_profile_form.level.errors }}<br />
+		<input type='submit' value='Submit'>
+	</form>
+
+	<form id='createAccountFaculty' action="{% url 'accounts:faculty_signup' %}" method="post" hidden>
+		{% csrf_token %}
+		{{ faculty_user_form.non_field_errors }}
+		{{ faculty_profile_form.non_field_errors }}
+		<label for='{{ faculty_user_form.first_name.id_for_label }}'>First Name</label><br />
+		{{ faculty_user_form.first_name }}{{ faculty_user_form.first_name.errors }}<br />
+		<label for='{{ faculty_user_form.last_name.id_for_label }}'>Last Name</label><br />
+		{{ faculty_user_form.last_name }}{{ faculty_user_form.last_name.errors }}<br />
+		<label for='{{ faculty_profile_form.faculty_id.id_for_label }}'>Faculty ID</label><br />
+		{{ faculty_profile_form.faculty_id }}{{ faculty_profile_form.faculty_id.errors }}<br />
+		<label for='{{ faculty_user_form.username.id_for_label }}'>Email Address</label><br />
+		{{ faculty_user_form.username }}{{ faculty_user_form.username.errors }}<br />
+		<label for='{{ faculty_user_form.password1.id_for_label }}'>Password</label><br />
+		{{ faculty_user_form.password1 }}{{ faculty_user_form.password1.errors }}<br />
+		<label for='{{ faculty_user_form.password2.id_for_label }}'>Confirm Password</label><br />
+		{{ faculty_user_form.password2 }}{{ faculty_user_form.password2.errors }}<br />
+		<label for='{{ faculty_profile_form.department.id_for_label }}'>Department</label><br />
+		{{ faculty_profile_form.department }}{{ faculty_profile_form.department.errors }}<br />
+		<label for='{{ faculty_profile_form.title.id_for_label }}'>Position</label><br />
+		{{ faculty_profile_form.title }}{{ faculty_profile_form.title.errors }}<br />
+		<input type='submit' value='Submit'>
+	</form>
+
+	<script>
+	function isStudent()
+	{
+		document.getElementById("createAccountFaculty").hidden = true;
+		document.getElementById("createAccountStudent").hidden = false;
+	}
+	function isFaculty()
+	{
+		document.getElementById("createAccountStudent").hidden = true;
+		document.getElementById("createAccountFaculty").hidden = false;
+	}
+	if ("{{ signup_type }}" === "faculty")
+	{
+		document.getElementById("faculty").checked = true;
+		isFaculty();
+	}
+	</script>
+</body>
