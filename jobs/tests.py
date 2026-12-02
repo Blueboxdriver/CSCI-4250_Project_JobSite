@@ -43,8 +43,10 @@ class JobFlowTests(TestCase):
                 self.client.logout()
                 if user:
                     self.client.force_login(user)
-                self.assertEqual(self.client.get(reverse("jobs:create")).status_code, 403)
-                self.assertEqual(self.client.post(reverse("jobs:create"), self.posting_data()).status_code, 403)
+                # Anonymous visitors are sent to log in; signed-in users without access get 403.
+                expected = 302 if user is None else 403
+                self.assertEqual(self.client.get(reverse("jobs:create")).status_code, expected)
+                self.assertEqual(self.client.post(reverse("jobs:create"), self.posting_data()).status_code, expected)
                 self.assertFalse(JobPosting.objects.exists())
 
     def test_invalid_posting_does_not_persist(self):

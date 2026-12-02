@@ -124,7 +124,7 @@ The key-generation command refuses to overwrite an existing `.env`. If that file
 
 Settings load `.env` automatically; an existing environment variable takes precedence. Missing or blank keys stop startup. Keep the same private key across restarts. Replacing it invalidates existing signed sessions, requiring users to sign in again; it does not change passwords or saved profiles. Never commit `.env` or `db.sqlite3`; both are ignored by Git.
 
-These instructions run the local development configuration (`DEBUG=True`), not a production deployment. Linux setup has been exercised on the development host; Windows commands have not been executed on a Windows machine.
+These instructions run the local development configuration (`DEBUG=True`), not a production deployment. `DEBUG` defaults to on for local work. For a deployment, set `DJANGO_DEBUG=0` and list the site's host names in `DJANGO_ALLOWED_HOSTS` (comma-separated, default `localhost,127.0.0.1`); with debug off, secure cookies, an HTTPS redirect and HSTS are turned on. Linux setup has been exercised on the development host; Windows commands have not been executed on a Windows machine.
 
 ## Load Fictional Development Data
 

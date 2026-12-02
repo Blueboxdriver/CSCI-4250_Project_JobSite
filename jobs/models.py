@@ -20,14 +20,9 @@ class JobPosting(models.Model):
         ("Sodexo Dining Services", "Sodexo Dining Services"),
         ("Martin Center for the Arts", "Martin Center for the Arts"),
         ("Reece Museum", "Reece Museum"),
+        ("other", "Other"),
     ]
-    
-    department = models.CharField(
-        max_length=255,
-        choices=DEPARTMENT_CHOICES,
-        default="Sodexo Dining Services",
-    )
-    
+
     # Connects the posting to its faculty user.
     # The admin form will offer users whose role is faculty.
     faculty = models.ForeignKey(
@@ -46,14 +41,17 @@ class JobPosting(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
+
     class Meta:
+        ordering = ["-created_at"]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(end_date__gte=models.F("start_date")),
                 name="job_end_Date_on_or_after_start_date",
+                violation_error_message="The end date must be on or after the start date.",
             )
         ]
 
     # Text Django displays for this posting, such as in the admin.
     def __str__(self):
-        return self.department
+        return f"{self.title} ({self.get_department_display()})"

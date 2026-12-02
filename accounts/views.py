@@ -147,7 +147,9 @@ def student_list(request):
         "students": students,
         "filter_form": filter_form,
         "filters_active": any(
-            value.strip() for value in request.GET.values() if isinstance(value, str)
+            value.strip()
+            for key, value in request.GET.items()
+            if key != "sort" and isinstance(value, str)
         ),
         "selected_classifications": [
             term.strip().lower()
@@ -159,11 +161,13 @@ def student_list(request):
 
 
 def _visible_students():
-    """Students faculty may browse: active, student role, opted in."""
+    """Students faculty may browse: active, student role, opted in, not site staff."""
     return Student.objects.filter(
         seeking_employment=True,
         user__role=User.Role.STUDENT,
         user__is_active=True,
+        user__is_staff=False,
+        user__is_superuser=False,
     ).select_related("user")
 
 
@@ -199,13 +203,7 @@ def student_search_api(request):
 @require_http_methods(["GET"])
 def student_detail(request, student_id):
     _require_approved_faculty(request.user)
-    student = get_object_or_404(
-        Student.objects.select_related("user"),
-        pk=student_id,
-        seeking_employment=True,
-        user__role=User.Role.STUDENT,
-        user__is_active=True,
-    )
+    student = get_object_or_404(_visible_students(), pk=student_id)
     skills = [s.strip() for s in student.credentials.split(",") if s.strip()]
     return render(request, "accounts/student_detail.html", {"student": student, "skills": skills})
 
@@ -262,11 +260,5 @@ def student_resume_delete(request):
 def student_resume_download(request, student_id):
     """Approved faculty download the resume of a student who is seeking employment."""
     _require_approved_faculty(request.user)
-    student = get_object_or_404(
-        Student,
-        pk=student_id,
-        seeking_employment=True,
-        user__role=User.Role.STUDENT,
-        user__is_active=True,
-    )
+    student = get_object_or_404(_visible_students(), pk=student_id)
     return _resume_response(student)

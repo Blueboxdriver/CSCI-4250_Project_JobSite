@@ -78,9 +78,12 @@ class JobPostingCreateTests(JobPostingTestData):
         self.assertIsInstance(response.context["form"], JobPostingForm)
         self.assertFalse(response.context["form"].is_bound)
 
-    def test_anonymous_and_student_get_explanatory_forbidden_messages(self):
+    def test_anonymous_is_sent_to_login_and_student_gets_explanatory_message(self):
         response = self.client.get(reverse("jobs:create"))
-        self.assertContains(response, "Sign in before creating a job posting.", status_code=403)
+        self.assertRedirects(
+            response, f"{reverse('accounts:login')}?next={reverse('jobs:create')}",
+            fetch_redirect_response=False,
+        )
         self.client.force_login(self.student)
         response = self.client.get(reverse("jobs:create"))
         self.assertContains(response, "Only faculty users can create job postings.", status_code=403)
@@ -128,8 +131,10 @@ class JobPostingCreateTests(JobPostingTestData):
 
 
 class JobPostingModelTests(JobPostingTestData):
-    def test_str_is_department(self):
-        self.assertEqual(str(self.make_posting("Library aide", "Sherrod Library")), "Sherrod Library")
+    def test_str_is_title_and_department(self):
+        self.assertEqual(
+            str(self.make_posting("Library aide", "Sherrod Library")), "Library aide (Sherrod Library)"
+        )
 
     def test_postings_are_deleted_with_their_faculty(self):
         self.make_posting("Library aide")

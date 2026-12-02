@@ -84,6 +84,12 @@ class StudentFilterForm(forms.Form):
     def clean_q(self):
         return (self.cleaned_data.get("q") or "").strip()
 
+    def clean_has_resume(self):
+        raw = str(self.data.get("has_resume", "") or "").strip().lower()
+        if raw not in ("", "true", "false", "1", "0"):
+            raise forms.ValidationError('Use "true" or "false".')
+        return self.cleaned_data.get("has_resume")
+
 
 def apply_student_filters(queryset, cleaned_data):
     """Return ``queryset`` narrowed by validated ``StudentFilterForm`` data."""
