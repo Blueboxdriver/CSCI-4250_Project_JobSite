@@ -96,11 +96,32 @@ class JobPostingCreateTests(JobPostingTestData):
         self.client.force_login(self.faculty)
         today = timezone.localdate().isoformat()
         response = self.client.post(reverse("jobs:create"), {
-            "title": "One-day event", "description": "Help for a day.",
+            "title": "One-day event", "department": "Reece Museum",
+            "description": "Help for a day.",
             "start_date": today, "end_date": today,
         })
         self.assertRedirects(response, reverse("jobs:list"))
         self.assertEqual(JobPosting.objects.get().title, "One-day event")
+
+    def test_form_saves_chosen_department_so_postings_can_be_filtered(self):
+        self.client.force_login(self.faculty)
+        today = timezone.localdate().isoformat()
+        self.client.post(reverse("jobs:create"), {
+            "title": "Library aide", "department": "Sherrod Library",
+            "description": "Shelve books.", "start_date": today, "end_date": today,
+        })
+        self.assertEqual(JobPosting.objects.get().department, "Sherrod Library")
+        response = self.client.get(reverse("jobs:list"), {"department": "Sherrod Library"})
+        self.assertEqual(
+            list(response.context["job_postings"].values_list("title", flat=True)),
+            ["Library aide"],
+        )
+
+    def test_create_page_shows_department_field(self):
+        self.client.force_login(self.faculty)
+        response = self.client.get(reverse("jobs:create"))
+        self.assertContains(response, 'name="department"')
+        self.assertContains(response, "Sherrod Library")
 
     def test_form_does_not_let_client_choose_owner(self):
         self.assertNotIn("faculty", JobPostingForm().fields)

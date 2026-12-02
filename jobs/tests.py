@@ -20,7 +20,7 @@ class JobFlowTests(TestCase):
 
     def posting_data(self, **overrides):
         today = timezone.localdate()
-        data = {"title": "Campus tutor", "description": "Help students with computing.",
+        data = {"title": "Campus tutor", "department": "Sherrod Library", "description": "Help students with computing.",
                 "start_date": today.isoformat(), "end_date": (today + timedelta(days=30)).isoformat()}
         data.update(overrides)
         return data
@@ -49,7 +49,7 @@ class JobFlowTests(TestCase):
 
     def test_invalid_posting_does_not_persist(self):
         self.client.force_login(self.faculty)
-        for invalid in ({"title": ""}, {"description": ""}, {"start_date": "invalid"},
+        for invalid in ({"title": ""}, {"description": ""}, {"department": ""}, {"department": "Not a department"}, {"start_date": "invalid"},
                         {"start_date": "2026-02-02", "end_date": "2026-02-01"}):
             with self.subTest(invalid=invalid):
                 response = self.client.post(reverse("jobs:create"), self.posting_data(**invalid))

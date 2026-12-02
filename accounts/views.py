@@ -146,6 +146,15 @@ def student_list(request):
     return render(request, "accounts/student_list.html", {
         "students": students,
         "filter_form": filter_form,
+        "filters_active": any(
+            value.strip() for value in request.GET.values() if isinstance(value, str)
+        ),
+        "selected_classifications": [
+            term.strip().lower()
+            for value in request.GET.getlist("classification")
+            for term in value.split(",")
+            if term.strip()
+        ],
     })
 
 
@@ -197,7 +206,8 @@ def student_detail(request, student_id):
         user__role=User.Role.STUDENT,
         user__is_active=True,
     )
-    return render(request, "accounts/student_detail.html", {"student": student})
+    skills = [s.strip() for s in student.credentials.split(",") if s.strip()]
+    return render(request, "accounts/student_detail.html", {"student": student, "skills": skills})
 
 
 def _resume_response(student):

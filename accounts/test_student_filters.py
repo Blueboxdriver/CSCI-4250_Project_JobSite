@@ -146,6 +146,46 @@ class StudentFilterTests(TestCase):
         response = self.client.get(self.list_url, {"major": "Art"})
         self.assertEqual(response.context["filter_form"].cleaned_data["major"], "Art")
 
+    def test_filter_ui_renders_and_keeps_submitted_values(self):
+        response = self.client.get(self.list_url, {
+            "q": "teaching", "major": "Computer", "skills": "Python, SQL",
+            "classification": "senior", "level": "undergrad", "has_resume": "false", "sort": "-name",
+        })
+        for name in ("q", "major", "skills", "classification", "level", "has_resume", "sort"):
+            self.assertContains(response, f'name="{name}"')
+        self.assertContains(response, 'value="teaching"')
+        self.assertContains(response, 'value="Computer"')
+        self.assertContains(response, 'value="Python, SQL"')
+        self.assertContains(response, '<option value="senior" selected>', html=False)
+        self.assertContains(response, '<option value="undergrad" selected>', html=False)
+        self.assertContains(response, '<option value="false" selected>', html=False)
+        self.assertContains(response, '<option value="-name" selected>', html=False)
+        self.assertContains(response, "Clear")
+
+    def test_filter_ui_explains_when_nothing_matches(self):
+        response = self.client.get(self.list_url, {"major": "Biology"})
+        self.assertContains(response, "No students match your filters.")
+        self.assertNotContains(response, "No students have published their profiles yet.")
+
+    def test_list_links_to_profile_and_faculty_resume_download(self):
+        response = self.client.get(self.list_url)
+        self.assertContains(response, reverse("accounts:student_detail", args=[self.ada.pk]))
+        self.assertContains(
+            response, reverse("accounts:student_resume_download", args=[self.grace.pk])
+        )
+        self.assertNotContains(
+            response, reverse("accounts:student_resume_download", args=[self.ada.pk])
+        )
+
+    def test_student_detail_shows_skills_and_resume_link(self):
+        response = self.client.get(reverse("accounts:student_detail", args=[self.grace.pk]))
+        self.assertContains(response, "<li>COBOL</li>", html=True)
+        self.assertContains(response, "<li>Python</li>", html=True)
+        self.assertContains(
+            response, reverse("accounts:student_resume_download", args=[self.grace.pk])
+        )
+        self.assertContains(response, "<style>")
+
     # --- JSON API -------------------------------------------------------
 
     def test_api_returns_serialized_matches(self):
