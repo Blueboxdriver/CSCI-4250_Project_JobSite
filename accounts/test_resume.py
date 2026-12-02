@@ -138,6 +138,24 @@ class ResumeUploadTests(ResumeStorageTestCase):
         self.assertTrue(path.is_file())
         self.assertEqual(self.profile.fields_of_study, "Mathematics")
 
+    def test_profile_page_links_resume_through_download_view(self):
+        # Resumes are private, so no page may link to the raw media path.
+        self.upload(pdf("My Resume.pdf"))
+        response = self.client.get(reverse("accounts:student_profile_edit"))
+        download_url = reverse("accounts:student_resume")
+        self.assertContains(response, f'href="{download_url}"')
+        self.assertContains(response, "My Resume.pdf")
+        self.assertNotContains(response, self.profile.resume.name)
+        self.assertNotContains(response, 'href="/resumes/')
+        self.assertEqual(self.client.get(download_url).status_code, 200)
+
+    def test_rejected_upload_page_also_uses_download_view(self):
+        self.upload(pdf("My Resume.pdf"))
+        response = self.upload(SimpleUploadedFile("notes.txt", b"plain text", content_type="text/plain"))
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, f'href="{reverse("accounts:student_resume")}"', status_code=400)
+        self.assertNotContains(response, 'href="/resumes/', status_code=400)
+
 
 class ResumeDeleteTests(ResumeStorageTestCase):
     def test_student_deletes_resume(self):
