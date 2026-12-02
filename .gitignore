@@ -25,6 +25,9 @@ Thumbs.db
 build/
 dist/
 
+# Uploaded files (resumes, etc.)
+media/
+
 # Test coverage output
 .coverage
 .coverage.*

@@ -63,6 +63,18 @@ class StudentProfileForm(forms.ModelForm):
         )
 
 
+class ResumeUploadForm(forms.ModelForm):
+    """Upload or replace a student's resume without touching other profile fields."""
+
+    class Meta:
+        model = Student
+        fields = ("resume",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["resume"].required = True
+
+
 class FacultyProfileForm(forms.ModelForm):
     faculty_id = forms.CharField(max_length=30, label="Faculty ID")
     title = forms.CharField(max_length=100, label="Position")

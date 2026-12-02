@@ -2,13 +2,16 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import request
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from .filters import filter_students
 from .forms import (
     FacultyProfileForm,
     FacultySignUpForm,
+    ResumeUploadForm,
     StudentProfileForm,
     StudentSignUpForm,
 )
@@ -139,16 +142,48 @@ def _require_approved_faculty(user):
 @require_http_methods(["GET"])
 def student_list(request):
     _require_approved_faculty(request.user)
-    students = (
-        Student.objects.filter(
-            seeking_employment=True,
-            user__role=User.Role.STUDENT,
-            user__is_active=True,
-        )
-        .select_related("user")
-        .order_by("user__username")
-    )
-    return render(request, "accounts/student_list.html", {"students": students})
+    students, filter_form = filter_students(_visible_students(), request.GET)
+    return render(request, "accounts/student_list.html", {
+        "students": students,
+        "filter_form": filter_form,
+    })
+
+
+def _visible_students():
+    """Students faculty may browse: active, student role, opted in."""
+    return Student.objects.filter(
+        seeking_employment=True,
+        user__role=User.Role.STUDENT,
+        user__is_active=True,
+    ).select_related("user")
+
+
+def _student_to_dict(request, student):
+    return {
+        "id": student.pk,
+        "name": student.user.get_full_name() or student.user.username,
+        "email": student.user.email,
+        "major": student.fields_of_study,
+        "skills": [s.strip() for s in student.credentials.split(",") if s.strip()],
+        "classification": student.classification,
+        "level": student.level,
+        "has_resume": bool(student.resume),
+        "detail_url": request.build_absolute_uri(
+            reverse("accounts:student_detail", args=[student.pk])
+        ),
+    }
+
+
+@login_required
+@require_http_methods(["GET"])
+def student_search_api(request):
+    """JSON search over the student directory; same filters as student_list."""
+    _require_approved_faculty(request.user)
+    students, filter_form = filter_students(_visible_students(), request.GET)
+    if filter_form.errors:
+        return JsonResponse({"errors": filter_form.errors.get_json_data()}, status=400)
+    results = [_student_to_dict(request, student) for student in students]
+    return JsonResponse({"count": len(results), "results": results})
 
 
 @login_required
@@ -163,3 +198,65 @@ def student_detail(request, student_id):
         user__is_active=True,
     )
     return render(request, "accounts/student_detail.html", {"student": student})
+
+
+def _resume_response(student):
+    if not student.resume:
+        raise Http404("No resume has been uploaded.")
+    try:
+        handle = student.resume.open("rb")
+    except FileNotFoundError:
+        raise Http404("The resume file is missing.")
+    download_name = student.resume_original_name or student.resume.name.rsplit("/", 1)[-1]
+    response = FileResponse(handle, as_attachment=True, filename=download_name)
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+def _require_student(user):
+    if user.role != User.Role.STUDENT:
+        raise PermissionDenied
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def student_resume(request):
+    """GET downloads the student's own resume; POST uploads or replaces it."""
+    _require_student(request.user)
+    profile = get_object_or_404(Student, user=request.user)
+    if request.method == "GET":
+        return _resume_response(profile)
+    form = ResumeUploadForm(request.POST, request.FILES, instance=profile)
+    if form.is_valid():
+        form.save()
+        return redirect("accounts:student_profile_edit")
+    return render(
+        request,
+        "accounts/student_profile_form.html",
+        {"form": StudentProfileForm(instance=profile), "resume_form": form},
+        status=400,
+    )
+
+
+@login_required
+@require_http_methods(["POST"])
+def student_resume_delete(request):
+    _require_student(request.user)
+    profile = get_object_or_404(Student, user=request.user)
+    profile.delete_resume()
+    return redirect("accounts:student_profile_edit")
+
+
+@login_required
+@require_http_methods(["GET"])
+def student_resume_download(request, student_id):
+    """Approved faculty download the resume of a student who is seeking employment."""
+    _require_approved_faculty(request.user)
+    student = get_object_or_404(
+        Student,
+        pk=student_id,
+        seeking_employment=True,
+        user__role=User.Role.STUDENT,
+        user__is_active=True,
+    )
+    return _resume_response(student)
