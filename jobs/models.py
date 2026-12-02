@@ -52,6 +52,16 @@ class JobPosting(models.Model):
             )
         ]
 
+    # Email students use to contact the faculty member who posted the job.
+    # Signup stores the email as the username, so fall back to it when the
+    # email field itself is blank (for example, accounts made in the admin).
+    @property
+    def contact_email(self):
+        user = self.faculty
+        if user.email:
+            return user.email
+        return user.username if "@" in user.username else ""
+
     # Text Django displays for this posting, such as in the admin.
     def __str__(self):
         return f"{self.title} ({self.get_department_display()})"
