@@ -60,6 +60,8 @@ class AccountFlowTests(TestCase):
         self.assertContains(response, "Updated credentials")
         self.assertContains(response, "Updated experience")
         self.assertFalse(response.context["form"].instance.seeking_employment)
+        # The form includes a resume field, so it must be able to upload files.
+        self.assertContains(response, 'enctype="multipart/form-data"')
 
     def test_duplicate_email_and_wrong_password_are_rejected(self):
         self.client.post(reverse("accounts:signup"), self.student_data())

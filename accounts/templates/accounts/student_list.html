@@ -192,64 +192,266 @@
                 max-height: 500px;
             }
         }
-		[hidden] {
-			display:none;
-		}
-		.post-subheading {
-			
-		}
-		.post-content {
-		
-		}
+        [hidden] {
+            display: none !important;
+        }
+
+        header nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 20px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 6px;
+            font-size: 30px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #DDDDDD;
+        }
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px 16px;
+            align-items: end;
+            background-color: #FFFFFF;
+            color: #00053E;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .filter-wide {
+            grid-column: span 2;
+        }
+
+        .filter-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .filter-field input,
+        .filter-field select {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #CCCCCC;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            background-color: #FFFFFF;
+            color: #00053E;
+        }
+
+        .filter-field input:focus,
+        .filter-field select:focus {
+            outline: none;
+            border-color: #00053E;
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .filter-button,
+        .action-button {
+            display: inline-block;
+            padding: 10px 18px;
+            background-color: #FFC72C;
+            color: #00053E;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .filter-button:hover,
+        .action-button:hover {
+            background-color: #E6B323;
+            color: #00053E;
+        }
+
+        .action-button.secondary {
+            background-color: #00053E;
+            color: #FFFFFF;
+        }
+
+        .action-button.secondary:hover {
+            background-color: #1A2070;
+            color: #FFFFFF;
+        }
+
+        .clear-link {
+            color: #00053E;
+            font-size: 14px;
+        }
+
+        .clear-link:hover {
+            color: #00053E;
+            text-decoration: underline;
+        }
+
+        .filter-errors {
+            grid-column: 1 / -1;
+            margin: 0;
+            color: #B00020;
+            font-size: 13px;
+        }
+
+        .result-count {
+            font-weight: normal;
+            color: #666666;
+            font-size: 15px;
+        }
+
+        .job-details h3 {
+            font-size: 16px;
+            margin: 20px 0 6px;
+        }
+
+        .detail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 700px) {
+            .filter-wide {
+                grid-column: auto;
+            }
+        }
     </style>
 </head>
-<body>	
+<body>
     <header>
         <h2>ETSU Student Jobs</h2>
-        <a href="{% url 'home' %}">Home</a>
+        <nav>
+            <a href="{% url 'jobs:list' %}">Job Postings</a>
+            <a href="{% url 'home' %}">Home</a>
+        </nav>
     </header>
 
     <main>
+        <div class="page-heading">
+            <h1>Browse Students</h1>
+            <p>Students who are currently seeking campus employment.</p>
+        </div>
+
+        <form method="get" action="{% url 'accounts:student_list' %}" class="filter-bar">
+            <div class="filter-field filter-wide">
+                <label for="id_q">Search</label>
+                <input type="search" name="q" id="id_q" value="{{ filter_form.data.q|default:'' }}"
+                       placeholder="Name, major, skills, experience...">
+            </div>
+            <div class="filter-field">
+                <label for="id_major">Major</label>
+                <input type="text" name="major" id="id_major" value="{{ filter_form.data.major|default:'' }}"
+                       placeholder="e.g. Computing">
+            </div>
+            <div class="filter-field">
+                <label for="id_skills">Skills</label>
+                <input type="text" name="skills" id="id_skills" value="{{ filter_form.data.skills|default:'' }}"
+                       placeholder="e.g. Python, Excel">
+            </div>
+            <div class="filter-field">
+                <label for="id_classification">Year</label>
+                <select name="classification" id="id_classification">
+                    <option value="">Any year</option>
+                    {% for value, label in filter_form.fields.classification.choices %}
+                        <option value="{{ value }}" {% if value in selected_classifications %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="id_level">Level</label>
+                <select name="level" id="id_level">
+                    {% for value, label in filter_form.fields.level.choices %}
+                        <option value="{{ value }}" {% if value == filter_form.data.level %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="id_has_resume">Resume</label>
+                <select name="has_resume" id="id_has_resume">
+                    <option value="">Any</option>
+                    <option value="true" {% if filter_form.data.has_resume == "true" %}selected{% endif %}>Has a resume</option>
+                    <option value="false" {% if filter_form.data.has_resume == "false" %}selected{% endif %}>No resume</option>
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="id_sort">Sort by</label>
+                <select name="sort" id="id_sort">
+                    <option value="">Default</option>
+                    <option value="name" {% if filter_form.data.sort == "name" %}selected{% endif %}>Last name (A-Z)</option>
+                    <option value="-name" {% if filter_form.data.sort == "-name" %}selected{% endif %}>Last name (Z-A)</option>
+                    <option value="major" {% if filter_form.data.sort == "major" %}selected{% endif %}>Major</option>
+                    <option value="classification" {% if filter_form.data.sort == "classification" %}selected{% endif %}>Year</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="filter-button">Apply filters</button>
+                {% if filters_active %}
+                    <a href="{% url 'accounts:student_list' %}" class="clear-link">Clear</a>
+                {% endif %}
+            </div>
+            {% if filter_form.errors %}
+                <p class="filter-errors">Some filters were not valid and were ignored.</p>
+            {% endif %}
+        </form>
 
         <div class="students-container">
             <section class="students-list">
-                <h2>Candidates</h2>
-
+                <h2>Candidates <span class="result-count">({{ students|length }})</span></h2>
 
                 {% for student in students %}
                     <article
                         class="job-post"
                         role="button"
                         tabindex="0"
-						data-credentials="{{ student.credentials }}"
-						data-major="{{ student.fields_of_study }}"
-						data-experience="{{ student.experience }}"
-						data-interests="{{ student.advertisement }}"
-						{% if student.resume %}
-							data-resume="{{ student.resume.url }}"
-						{% else %}
-							data-resume=""
-						{% endif %}
-						onclick="ShowFullView(this)"
+                        data-credentials="{{ student.credentials }}"
+                        data-major="{{ student.fields_of_study }}"
+                        data-year="{{ student.get_classification_display }}"
+                        data-level="{{ student.get_level_display }}"
+                        data-experience="{{ student.experience }}"
+                        data-interests="{{ student.advertisement }}"
+                        data-profile="{% url 'accounts:student_detail' student.pk %}"
+                        data-resume="{% if student.resume %}{% url 'accounts:student_resume_download' student.pk %}{% endif %}"
+                        onclick="ShowFullView(this)"
                         onkeydown="if (event.key === 'Enter' || event.key === ' ') {
                             event.preventDefault();
-                            ShowFullView(this)";
+                            ShowFullView(this);
+                        }"
                     >
                         <h2 class="student-name">
                             {{ student.user.get_full_name|default:student.user.username }}
                         </h2>
-
                         <p class="student-level">
-                            {{ student.get_classification_display }}
+                            {{ student.get_classification_display }}{% if student.fields_of_study %} &middot; {{ student.fields_of_study }}{% endif %}
                         </p>
                     </article>
                 {% empty %}
-                    <p>No available candidates at this time.</p>
+                    {% if filters_active %}
+                        <p>No students match your filters.</p>
+                    {% else %}
+                        <p>No students have published their profiles yet.</p>
+                    {% endif %}
                 {% endfor %}
             </section>
 
             <section class="job-placeholder" id="StudentPlaceholder">
-                <h2>Job Details</h2>
+                <h2>Student Details</h2>
                 <p>
                     Select a candidate from the left
                     to view their full profile details.
@@ -258,67 +460,62 @@
 
             <section class="job-details" id="StudentWindow" hidden>
                 <h1 id="StudentName"></h1>
-                <span id="Major" class='post-subheading'></span>
-				<span id="Major" class='post-subheading'> - </span>
-				<span id="Level" class='post-subheading'></span>
-                <h3 id="credentialsHeading">Credentials</h3>
-                <span id="Credentials" class='post-content'></span><br />
-				<h3 id='experienceHeading'>Experience</h3>
-                <span id="Experience" class='post-content'></span><br />
-				<h3 id='interestsHeading'>Employment Interests</h3>
-                <span id="Interests" class='post-content'></span><br />
-				
-				<button id="resumeButton" onclick='OpenResume()'>View Resume</button>
+                <p class="post-subheading">
+                    <span id="Major"></span>
+                    <span id="LevelSeparator"> &middot; </span>
+                    <span id="Year"></span>
+                    <span> &middot; </span>
+                    <span id="Level"></span>
+                </p>
+                <h3 id="credentialsHeading">Credentials &amp; Skills</h3>
+                <span id="Credentials" class="post-content"></span>
+                <h3 id="experienceHeading">Experience</h3>
+                <span id="Experience" class="post-content"></span>
+                <h3 id="interestsHeading">Employment Interests</h3>
+                <span id="Interests" class="post-content"></span>
+
+                <div class="detail-actions">
+                    <a id="profileLink" class="action-button" href="#">View Full Profile</a>
+                    <a id="resumeButton" class="action-button secondary" href="#" target="_blank" rel="noopener">View Resume</a>
+                </div>
             </section>
         </div>
     </main>
 
-</body>
-<script>
-		let resume = ""
-        function ShowFullView(post) {
-            let name = post.querySelector(".student-name").textContent;
-            let level = post.querySelector(".student-level").textContent;
-			let major = post.dataset.major;
-            let credentials = post.dataset.credentials;
-			let experience = post.dataset.experience;
-			let employmentInterests = post.dataset.interests;
-			resume = post.dataset.resume;
+    <script>
+        function ShowSection(headingId, contentId, value) {
+            document.getElementById(contentId).textContent = value;
+            document.getElementById(headingId).hidden = !value;
+            document.getElementById(contentId).hidden = !value;
+        }
 
-            document.getElementById("StudentName").textContent = name;
+        function ShowFullView(post) {
+            let major = post.dataset.major;
+            let resume = post.dataset.resume;
+
+            document.getElementById("StudentName").textContent = post.querySelector(".student-name").textContent.trim();
             document.getElementById("Major").textContent = major;
-			document.getElementById("Level").textContent = level;
-            document.getElementById("Credentials").textContent = credentials;
-			document.getElementById("Experience").textContent = experience;
-			document.getElementById("Interests").textContent = employmentInterests;
+            document.getElementById("LevelSeparator").hidden = !major;
+            document.getElementById("Year").textContent = post.dataset.year;
+            document.getElementById("Level").textContent = post.dataset.level;
+
+            ShowSection("credentialsHeading", "Credentials", post.dataset.credentials);
+            ShowSection("experienceHeading", "Experience", post.dataset.experience);
+            ShowSection("interestsHeading", "Interests", post.dataset.interests);
+
+            document.getElementById("profileLink").href = post.dataset.profile;
+            let resumeButton = document.getElementById("resumeButton");
+            resumeButton.hidden = !resume;
+            resumeButton.href = resume || "#";
 
             document.getElementById("StudentPlaceholder").hidden = true;
             document.getElementById("StudentWindow").hidden = false;
-			document.getElementById("resumeButton").hidden = !resume;
-			if (!credentials)
-			{
-				document.getElementById("credentialsHeading").hidden = true;
-			}
-			if (!experience)
-			{
-				document.getElementById("experienceHeading").hidden = true;
-			}
-			if (!employmentInterests)
-			{
-				document.getElementById("interestsHeading").hidden = true;
-			}
 
-            let postings = document.querySelectorAll(".job-post");
-
-            postings.forEach(function(item) {
+            document.querySelectorAll(".job-post").forEach(function(item) {
                 item.classList.remove("selected");
             });
-
             post.classList.add("selected");
         }
-		function OpenResume()
-		{
-			window.open(resume, "_blank")
-		}
     </script>
+</body>
 </html>
