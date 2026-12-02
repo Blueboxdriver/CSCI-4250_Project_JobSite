@@ -247,9 +247,11 @@
         <div class="page-heading">
             <h1>Campus Job Postings</h1>
 
+            {% if user.role == 'faculty' and user.faculty_profile.is_approved %}
             <a href="{% url 'jobs:create' %}" class="create-button">
                 Create a Job Posting
             </a>
+            {% endif %}
         </div>
 
         <div class="jobs-container">

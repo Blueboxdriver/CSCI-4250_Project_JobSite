@@ -45,6 +45,7 @@ class Command(BaseCommand):
             faculty=faculty,
             title="[DEMO] Campus Research Assistant",
             defaults={
+                "department": "Sherrod Library",
                 "description": (
                     "[DEMO DATA] Assist with a fictional campus research project. "
                     "This posting is for local development only."

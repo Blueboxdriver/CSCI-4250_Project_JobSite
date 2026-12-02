@@ -42,7 +42,15 @@ class EmailAuthenticationForm(AuthenticationForm):
     username = forms.EmailField(label="Email address")
 
     def clean(self):
-        self.cleaned_data["username"] = self.cleaned_data.get("username", "").lower()
+        # Match the stored username case-insensitively, so accounts created in the
+        # admin with capital letters in their email can still sign in.
+        username = (self.cleaned_data.get("username") or "").strip()
+        stored = (
+            User.objects.filter(username__iexact=username)
+            .values_list("username", flat=True)
+            .first()
+        )
+        self.cleaned_data["username"] = stored or username.lower()
         return super().clean()
 
 

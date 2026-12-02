@@ -36,9 +36,9 @@ def job_posting_list(request):
         "selected_department": selected_department,
     })
 
+
+@login_required
 def job_posting_create(request):
-    if not request.user.is_authenticated:
-        return HttpResponseForbidden("Sign in before creating a job posting.")
     if request.user.role != User.Role.FACULTY:
         return HttpResponseForbidden("Only faculty users can create job postings.")
     faculty_profile = getattr(request.user, "faculty_profile", None)
