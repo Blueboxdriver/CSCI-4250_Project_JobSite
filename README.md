@@ -136,6 +136,15 @@ python manage.py seed_sample_data
 
 The command is safe to rerun. It creates fictional records using `example.test` email addresses. The sample accounts have unusable passwords and cannot log in.
 
+For a fuller demo (for example on the hosted site), `seed_demo_data` adds 30 example students with randomly generated names, majors, skills and PDF resumes, plus 20 job postings across campus departments:
+
+```bash
+python manage.py seed_demo_data                 # options: --students 50, --seed 7
+python manage.py seed_demo_data --remove        # delete all of it again
+```
+
+It works with DEBUG on or off, is safe to rerun (same seed, same people), and uses only `example.edu` addresses with unusable passwords.
+
 Faculty can create job postings at `/jobs/create/`; the server assigns the posting to the signed-in faculty user. Student and anonymous requests are denied.
 
 ## Sprint 1 frontend/backend contract
