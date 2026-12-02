@@ -4,18 +4,321 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Students seeking employment</title>
+	<style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background-color: #00053E;
+            color: #FFFFFF;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            border-bottom: 2px solid #FFC72C;
+        }
+
+        header h2 {
+            margin: 0;
+            color: #FFC72C;
+            font-size: 24px;
+        }
+
+        a {
+            color: #FFFFFF;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            color: #FFC72C;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 35px 20px;
+        }
+		
+        .students-container {
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .students-list {
+            flex: 1;
+            min-width: 0;
+            height: 500px;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #FFFFFF;
+            border-radius: 6px;
+            color: #00053E;
+        }
+
+        .students-list h2 {
+            font-size: 20px;
+            margin: 0 0 15px;
+        }
+
+        .job-post {
+            border: 1px solid #DDDDDD;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 12px;
+            background-color: #FFFFFF;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .job-post:hover {
+            background-color: #F5F5F5;
+            border-color: #FFC72C;
+        }
+
+        .job-post:focus-visible {
+            outline: 3px solid #FFC72C;
+            outline-offset: 2px;
+        }
+
+        .job-post.selected {
+            border: 2px solid #FFC72C;
+            background-color: #FFF9E6;
+        }
+
+        .job-post h2 {
+            font-size: 18px;
+            margin: 0 0 10px;
+            color: #00053E;
+        }
+
+        .job-post p {
+            font-size: 14px;
+            color: #555555;
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+		
+        .job-details {
+            flex: 1.5;
+            min-width: 0;
+            height: 500px;
+            overflow-y: auto;
+            overflow-wrap: break-word;
+            background-color: #FFFFFF;
+            color: #00053E;
+            padding: 25px;
+            border-radius: 6px;
+        }
+
+        .job-details h1 {
+            font-size: 24px;
+            margin: 0 0 15px;
+        }
+
+        .job-details p {
+            font-size: 15px;
+            color: #444444;
+            line-height: 1.6;
+        }
+
+        .post-subheading {
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .post-content {
+            display: block;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #444444;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .job-placeholder {
+            flex: 1.5;
+            min-width: 0;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #FFFFFF;
+            color: #00053E;
+            border-radius: 6px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .job-placeholder h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .job-placeholder p {
+            color: #555555;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .students-container {
+                flex-direction: column;
+            }
+
+            .students-list {
+                flex: none;
+                height: 300px;
+            }
+
+            .job-details,
+            .job-placeholder {
+                flex: none;
+                height: auto;
+                min-height: 300px;
+                max-height: 500px;
+            }
+        }
+		[hidden] {
+			display:none;
+		}
+		.post-subheading {
+			
+		}
+		.post-content {
+		
+		}
+    </style>
 </head>
-<body>
+<body>	
+    <header>
+        <h2>ETSU Student Jobs</h2>
+        <a href="{% url 'home' %}">Home</a>
+    </header>
+
     <main>
-        <h1>Students seeking employment</h1>
-        {% for student in students %}
-            <article>
-                <h2><a href="{% url 'accounts:student_detail' student.id %}">{{ student.user.get_full_name|default:student.user.username }}</a></h2>
-                <p>{{ student.fields_of_study }} · {{ student.get_classification_display }}</p>
-            </article>
-        {% empty %}
-            <p>No students have published their profiles yet.</p>
-        {% endfor %}
+
+        <div class="students-container">
+            <section class="students-list">
+                <h2>Candidates</h2>
+
+
+                {% for student in students %}
+                    <article
+                        class="job-post"
+                        role="button"
+                        tabindex="0"
+						data-credentials="{{ student.credentials }}"
+						data-major="{{ student.fields_of_study }}"
+						data-experience="{{ student.experience }}"
+						data-interests="{{ student.advertisement }}"
+						{% if student.resume %}
+							data-resume="{{ student.resume.url }}"
+						{% else %}
+							data-resume=""
+						{% endif %}
+						onclick="ShowFullView(this)"
+                        onkeydown="if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            ShowFullView(this)";
+                    >
+                        <h2 class="student-name">
+                            {{ student.user.get_full_name|default:student.user.username }}
+                        </h2>
+
+                        <p class="student-level">
+                            {{ student.get_classification_display }}
+                        </p>
+                    </article>
+                {% empty %}
+                    <p>No available candidates at this time.</p>
+                {% endfor %}
+            </section>
+
+            <section class="job-placeholder" id="StudentPlaceholder">
+                <h2>Job Details</h2>
+                <p>
+                    Select a candidate from the left
+                    to view their full profile details.
+                </p>
+            </section>
+
+            <section class="job-details" id="StudentWindow" hidden>
+                <h1 id="StudentName"></h1>
+                <span id="Major" class='post-subheading'></span>
+				<span id="Major" class='post-subheading'> - </span>
+				<span id="Level" class='post-subheading'></span>
+                <h3 id="credentialsHeading">Credentials</h3>
+                <span id="Credentials" class='post-content'></span><br />
+				<h3 id='experienceHeading'>Experience</h3>
+                <span id="Experience" class='post-content'></span><br />
+				<h3 id='interestsHeading'>Employment Interests</h3>
+                <span id="Interests" class='post-content'></span><br />
+				
+				<button id="resumeButton" onclick='OpenResume()'>View Resume</button>
+            </section>
+        </div>
     </main>
+
 </body>
+<script>
+		let resume = ""
+        function ShowFullView(post) {
+            let name = post.querySelector(".student-name").textContent;
+            let level = post.querySelector(".student-level").textContent;
+			let major = post.dataset.major;
+            let credentials = post.dataset.credentials;
+			let experience = post.dataset.experience;
+			let employmentInterests = post.dataset.interests;
+			resume = post.dataset.resume;
+
+            document.getElementById("StudentName").textContent = name;
+            document.getElementById("Major").textContent = major;
+			document.getElementById("Level").textContent = level;
+            document.getElementById("Credentials").textContent = credentials;
+			document.getElementById("Experience").textContent = experience;
+			document.getElementById("Interests").textContent = employmentInterests;
+
+            document.getElementById("StudentPlaceholder").hidden = true;
+            document.getElementById("StudentWindow").hidden = false;
+			document.getElementById("resumeButton").hidden = !resume;
+			if (!credentials)
+			{
+				document.getElementById("credentialsHeading").hidden = true;
+			}
+			if (!experience)
+			{
+				document.getElementById("experienceHeading").hidden = true;
+			}
+			if (!employmentInterests)
+			{
+				document.getElementById("interestsHeading").hidden = true;
+			}
+
+            let postings = document.querySelectorAll(".job-post");
+
+            postings.forEach(function(item) {
+                item.classList.remove("selected");
+            });
+
+            post.classList.add("selected");
+        }
+		function OpenResume()
+		{
+			window.open(resume, "_blank")
+		}
+    </script>
 </html>
