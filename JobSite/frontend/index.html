@@ -122,6 +122,23 @@
             background-color: #F5F5F5;
         }
 
+        .contact-button {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background-color: #FFC72C;
+            color: #00053E;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .contact-button:hover {
+            background-color: #E5B326;
+            color: #00053E;
+        }
+
         .about {
             flex: 1;
             background-color: #FFFFFF;
@@ -258,6 +275,9 @@
                     <p>{{ posting.description|linebreaksbr }}</p>
                     <p>Faculty: {{ posting.faculty.get_full_name|default:posting.faculty.username }}</p>
                     <p>{{ posting.start_date }} to {{ posting.end_date }}</p>
+                    {% if user.role == 'student' and posting.contact_email %}
+                    <a class="contact-button" href="mailto:{{ posting.contact_email }}?subject={{ 'Question about job posting: '|urlencode }}{{ posting.title|urlencode }}">Email the Professor</a>
+                    {% endif %}
                 </article>
                 {% empty %}
                 <article class="job-post">
