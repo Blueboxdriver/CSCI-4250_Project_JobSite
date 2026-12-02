@@ -40,6 +40,14 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Full origins (e.g. https://example.pythonanywhere.com) allowed to submit forms
+# when the site sits behind an HTTPS proxy.
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
@@ -140,6 +148,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+# Where `collectstatic` gathers files for the web server to serve in a deployment.
+STATIC_ROOT = Path(os.environ.get("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))
 
 # Uploaded files (student resumes). These are private: they are never served
 # from a public URL and are only returned through permission-checked views.

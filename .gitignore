@@ -25,6 +25,9 @@ Thumbs.db
 build/
 dist/
 
+# collectstatic output
+staticfiles/
+
 # Uploaded files (resumes, etc.)
 media/
 
